@@ -4,9 +4,58 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Evaluator Program Tracker (demo)</title>
+    <style>
+      .boot-message {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        max-width: 40rem;
+        margin: 3rem auto;
+        padding: 1.25rem 1.5rem;
+        border: 1px solid #f0d58c;
+        background: #fff8e6;
+        color: #5c3d00;
+        border-radius: 8px;
+        line-height: 1.5;
+      }
+      .boot-message h1 {
+        font-size: 1.2rem;
+        margin: 0 0 0.5rem;
+      }
+      .boot-message pre {
+        white-space: pre-wrap;
+        background: #fff;
+        padding: 0.5rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
+      }
+    </style>
+    <script>
+      // Shows any startup error on the page instead of leaving it blank.
+      window.addEventListener('error', function (event) {
+        var root = document.getElementById('root');
+        if (!root || root.getAttribute('data-started') === 'true') return;
+        root.innerHTML =
+          '<div class="boot-message"><h1>The app could not start</h1>' +
+          '<p>Please try a current version of Chrome, Edge, Firefox or Safari. If that does not help, send this message to whoever shared the file:</p>' +
+          '<pre></pre></div>';
+        root.querySelector('pre').textContent = String(event.message || event.error || 'Unknown error');
+      });
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Replaced by the app as soon as its script runs. -->
+      <div class="boot-message">
+        <h1>Evaluator Program Tracker</h1>
+        <p>
+          <strong>If you can read this, the app's script is not running.</strong> This usually happens when the file
+          is shown inside an email or file preview. Download the file, save it to your computer, then open it in
+          Chrome, Edge, Firefox or Safari.
+        </p>
+      </div>
+    </div>
+    <noscript>
+      <div class="boot-message">This app needs JavaScript. Please enable it, or open the file in another browser.</div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
