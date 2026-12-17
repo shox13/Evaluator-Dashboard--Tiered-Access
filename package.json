@@ -1,0 +1,24 @@
+{
+  "name": "evaluator-program-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local web app for tracking an external AI evaluator program (all data fictional).",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shox13/Evaluator-Dashboard--Tiered-Access.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shox13/Evaluator-Dashboard--Tiered-Access/issues"
+  },
+  "homepage": "https://github.com/shox13/Evaluator-Dashboard--Tiered-Access#readme",
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,134 @@
+// Checks the demo data against REQUIREMENTS section 6.
+
+import { describe, expect, it } from 'vitest';
+import { ageBadge, ageInDays, daysBetween, isDecided, isPastReviewTarget } from './dates';
+import { createDemoState } from './seed';
+import { DECIDING_TEAMS, REQUEST_CATEGORIES, STAGES } from './types';
+import { hasValidAccreditation, isDocumentationIp } from './validation';
+import { NOW } from '../test/fixtures';
+
+const state = createDemoState(NOW);
+const byName = (name: string) => {
+  const ev = state.evaluators.find((e) => e.name === name);
+  if (!ev) throw new Error(`Missing demo evaluator ${name}`);
+  return ev;
+};
+const brindlewood = byName('Brindlewood Model Assurance Institute');
+const okarra = byName('Dr. Tamsin Okarra');
+const fernhollow = byName('Fernhollow Alignment Lab');
+
+describe('Demo evaluators', () => {
+  it('has 3 evaluators in Scoping, Active access and Report review', () => {
+    expect(state.evaluators).toHaveLength(3);
+    expect(fernhollow.stage).toBe('Scoping');
+    expect(brindlewood.stage).toBe('Active access');
+    expect(okarra.stage).toBe('Report review');
+  });
+
+  it('includes an individual researcher at Tier 1', () => {
+    expect(okarra).toMatchObject({ applicantType: 'Individual', tier: 'Tier 1' });
+  });
+
+  it('gives 2 evaluators a valid accreditation with a certificate, and none to the one in Scoping', () => {
+    expect(hasValidAccreditation(brindlewood, NOW)).toBe(true);
+    expect(hasValidAccreditation(okarra, NOW)).toBe(true);
+    expect(fernhollow.accreditations).toHaveLength(0);
+    for (const ev of [brindlewood, okarra]) {
+      expect(ev.accreditations[0].certificateAttached).toBe(true);
+      expect(ev.accreditations[0].certificateFile).not.toBe('');
+    }
+  });
+
+  it('gives each evaluator a location, a documentation-range IP and a payment status, one Overdue', () => {
+    for (const ev of state.evaluators) {
+      expect(ev.location).toMatch(/.+, .+/);
+      expect(isDocumentationIp(ev.accessIp)).toBe(true);
+    }
+    expect(state.evaluators.some((e) => e.paymentStatus === 'Overdue')).toBe(true);
+  });
+
+  it('only gives tiers to evaluators that accepted data retention', () => {
+    for (const ev of state.evaluators) {
+      if (ev.tier || ev.interimTier) expect(ev.dataRetentionAccepted).toBe(true);
+    }
+  });
+});
+
+describe('Demo requests', () => {
+  const reqs = state.requests;
+
+  it('has 10 requests across all categories and deciding teams', () => {
+    expect(reqs).toHaveLength(10);
+    expect(new Set(reqs.map((r) => r.category))).toEqual(new Set(REQUEST_CATEGORIES));
+    expect(new Set(reqs.map((r) => r.decidingTeam))).toEqual(new Set(DECIDING_TEAMS));
+  });
+
+  it('has an open Tier 2 upgrade with Tier 1 as interim access', () => {
+    const t2 = reqs.find((r) => r.category === 'Tier upgrade' && r.requestedTier === 'Tier 2');
+    expect(t2 && isDecided(t2)).toBe(false);
+    const ev = state.evaluators.find((e) => e.id === t2?.evaluatorId);
+    expect(ev).toMatchObject({ tier: null, interimTier: 'Tier 1' });
+  });
+
+  it('has an open Tier 3 request flagged for external review', () => {
+    const t3 = reqs.find((r) => r.requestedTier === 'Tier 3');
+    expect(t3).toMatchObject({ status: 'Open', externalReviewRequired: true });
+  });
+
+  it('has an Appeal request', () => {
+    expect(reqs.filter((r) => r.category === 'Appeal')).toHaveLength(1);
+  });
+
+  it('opened requests 1 to 20 days ago, with every age badge colour', () => {
+    const opened = reqs.map((r) => daysBetween(r.openedAt, NOW));
+    expect(Math.min(...opened)).toBe(1);
+    expect(Math.max(...opened)).toBe(20);
+    expect(new Set(reqs.map((r) => ageBadge(ageInDays(r, NOW))))).toEqual(new Set(['neutral', 'amber', 'red']));
+  });
+
+  it('mixes statuses, with at least 2 decided requests with rationales and 1 Approved with conditions', () => {
+    expect(new Set(reqs.map((r) => r.status)).size).toBeGreaterThanOrEqual(5);
+    const decided = reqs.filter(isDecided);
+    expect(decided.length).toBeGreaterThanOrEqual(2);
+    for (const r of decided) expect(r.rationale.length).toBeGreaterThanOrEqual(20);
+    const awc = reqs.filter((r) => r.status === 'Approved with conditions');
+    expect(awc).toHaveLength(1);
+    expect(awc[0].conditions).not.toBe('');
+  });
+
+  it('includes at least one request past its review target', () => {
+    expect(reqs.some((r) => isPastReviewTarget(r, NOW))).toBe(true);
+  });
+});
+
+describe('Demo log', () => {
+  it('records the demo history in time order', () => {
+    const times = state.log.map((l) => l.timestamp);
+    expect([...times].sort()).toEqual(times);
+  });
+
+  it('has one Request created entry per request and a Status change for every non-Open request', () => {
+    for (const r of state.requests) {
+      const entries = state.log.filter((l) => l.requestId === r.id);
+      expect(entries.filter((l) => l.kind === 'Request created')).toHaveLength(1);
+      const last = entries.filter((l) => l.kind === 'Status change').at(-1);
+      expect(last?.to ?? 'Open').toBe(r.status);
+    }
+  });
+
+  it("ends each evaluator's stage changes at its current stage, with matching stageEnteredAt", () => {
+    for (const ev of state.evaluators) {
+      const moves = state.log.filter((l) => l.evaluatorId === ev.id && l.kind === 'Stage change');
+      const last = moves.at(-1);
+      expect(last?.to).toBe(ev.stage);
+      expect(last?.timestamp).toBe(ev.stageEnteredAt);
+      // Moves follow the stage order with no skipped stages.
+      for (const m of moves) expect(STAGES.indexOf(m.to as never)).toBe(STAGES.indexOf(m.from as never) + 1);
+    }
+  });
+
+  it('uses only clearly fictional names (no real organizations)', () => {
+    const text = JSON.stringify(state);
+    expect(text).not.toMatch(/Anthropic|OpenAI|Google|Microsoft|AISI/i);
+  });
+});
