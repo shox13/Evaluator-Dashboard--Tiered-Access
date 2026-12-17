@@ -13,7 +13,7 @@ All data in this app is fictional. Do not enter real employer, client or evaluat
 
 Out of scope for v1: user accounts, multiple users, email or Slack alerts, a backend server, and real integrations.
 
-## 2. Tech stack
+## 2. Tech stack <3> Hiellweoihwfjsdkl
 
 | Choice | Value |
 | --- | --- |
