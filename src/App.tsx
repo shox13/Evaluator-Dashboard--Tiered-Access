@@ -40,10 +40,18 @@ function View({ route }: { route: Route }) {
 }
 
 function NoticeBar() {
-  const { notice } = useStore();
+  const { notice, persistent } = useStore();
   return (
-    <div className="notice-slot" aria-live="polite">
-      {notice && <div className={`notice notice-${notice.kind}`}>{notice.text}</div>}
-    </div>
+    <>
+      {!persistent && (
+        <div className="storage-warning" role="status">
+          This browser is blocking storage for this page, so changes will be lost when you close it. Use Export JSON
+          to keep a copy, or open the file in Chrome, Edge or Firefox.
+        </div>
+      )}
+      <div className="notice-slot" aria-live="polite">
+        {notice && <div className={`notice notice-${notice.kind}`}>{notice.text}</div>}
+      </div>
+    </>
   );
 }

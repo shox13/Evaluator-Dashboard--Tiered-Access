@@ -34,8 +34,11 @@ import {
 
 // ---------- helpers ----------
 
+/** Random 12-hex-digit ID. Uses getRandomValues, which (unlike randomUUID) also works on non-secure pages such as files opened from disk. */
 export function newId(prefix: string): string {
-  return `${prefix}-${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  return `${prefix}-${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`;
 }
 
 function fail(error: string): { ok: false; error: string } {

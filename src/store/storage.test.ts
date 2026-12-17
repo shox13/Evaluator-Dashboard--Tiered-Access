@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { STORAGE_KEY } from '../config';
 import { moveStage } from '../domain/actions';
 import { NOW, must } from '../test/fixtures';
-import { exportFileName, exportJson, loadState, resetState, saveState, type KeyValueStore } from './storage';
+import {
+  browserStore,
+  exportFileName,
+  exportJson,
+  loadState,
+  resetState,
+  saveState,
+  type KeyValueStore,
+} from './storage';
 
 function memoryStore(): KeyValueStore & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -48,6 +56,13 @@ describe('storage', () => {
     saveState(store, { ...state, evaluators: [] });
     const reset = resetState(store, NOW);
     expect(reset.evaluators).toHaveLength(3);
+    expect(loadState(store, NOW).evaluators).toHaveLength(3);
+  });
+
+  it('falls back to in-memory storage when browser storage is unavailable', () => {
+    // There is no window.localStorage in the Node test environment.
+    const { store, persistent } = browserStore();
+    expect(persistent).toBe(false);
     expect(loadState(store, NOW).evaluators).toHaveLength(3);
   });
 

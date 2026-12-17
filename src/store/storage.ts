@@ -12,6 +12,32 @@ export interface KeyValueStore {
   removeItem(key: string): void;
 }
 
+export function memoryStore(): KeyValueStore {
+  const data = new Map<string, string>();
+  return {
+    getItem: (k) => data.get(k) ?? null,
+    setItem: (k, v) => void data.set(k, v),
+    removeItem: (k) => void data.delete(k),
+  };
+}
+
+/**
+ * The browser's localStorage if it can be used. Some browsers block it (for example for
+ * pages opened in certain ways from disk, or in strict privacy modes); then data is kept
+ * in memory only and `persistent` is false, so the UI can warn that changes won't be saved.
+ */
+export function browserStore(): { store: KeyValueStore; persistent: boolean } {
+  try {
+    const ls = window.localStorage;
+    const probe = `${STORAGE_KEY}:probe`;
+    ls.setItem(probe, '1');
+    ls.removeItem(probe);
+    return { store: ls, persistent: true };
+  } catch {
+    return { store: memoryStore(), persistent: false };
+  }
+}
+
 function isAppState(value: unknown): value is AppState {
   if (!value || typeof value !== 'object') return false;
   const v = value as Partial<AppState>;

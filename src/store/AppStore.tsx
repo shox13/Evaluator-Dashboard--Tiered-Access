@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ActionResult, AppState } from '../domain/types';
-import { loadState, resetState, saveState, type KeyValueStore } from './storage';
+import { browserStore, loadState, resetState, saveState, type KeyValueStore } from './storage';
 
 export interface Notice {
   kind: 'ok' | 'error';
@@ -16,16 +16,22 @@ interface Store {
   reset(): void;
   notice: Notice | null;
   notify(kind: Notice['kind'], text: string): void;
+  /** False when the browser blocks storage, so changes last only until the page closes. */
+  persistent: boolean;
 }
+
+const defaultStorage = browserStore();
 
 const StoreContext = createContext<Store | null>(null);
 
 export function AppStoreProvider({
   children,
-  storage = window.localStorage,
+  storage = defaultStorage.store,
+  persistent = defaultStorage.persistent,
 }: {
   children: ReactNode;
   storage?: KeyValueStore;
+  persistent?: boolean;
 }) {
   const [state, setState] = useState<AppState>(() => loadState(storage));
   const stateRef = useRef(state);
@@ -74,8 +80,8 @@ export function AppStoreProvider({
   const notify = useCallback((kind: Notice['kind'], text: string) => setNotice({ kind, text }), []);
 
   const value = useMemo(
-    () => ({ state, now, run, reset, notice, notify }),
-    [state, now, run, reset, notice, notify],
+    () => ({ state, now, run, reset, notice, notify, persistent }),
+    [state, now, run, reset, notice, notify, persistent],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
