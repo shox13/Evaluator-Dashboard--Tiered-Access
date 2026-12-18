@@ -48,7 +48,7 @@ export function createDemoState(now: Date = new Date()): AppState {
     createEvaluator(
       state,
       {
-        name: 'Dr. Tamsin Okarra',
+        name: 'Dr. John Smith',
         applicantType: 'Individual',
         orgType: 'Academic group',
         dataRetentionAccepted: true,
@@ -57,7 +57,7 @@ export function createDemoState(now: Date = new Date()): AppState {
         location: 'New Zealand, Wellington',
         accessIp: '198.51.100.7',
         paymentStatus: 'Overdue',
-        contactName: 'Dr. Tamsin Okarra',
+        contactName: 'Dr. John Smith',
         notes: 'Independent researcher with three published evaluation suites (fictional).',
       },
       at(120, 9),
@@ -88,7 +88,7 @@ export function createDemoState(now: Date = new Date()): AppState {
     createEvaluator(
       state,
       {
-        name: 'Brindlewood Model Assurance Institute',
+        name: 'EU AI Office',
         applicantType: 'Organization',
         orgType: 'Government institute',
         dataRetentionAccepted: true,
@@ -128,7 +128,7 @@ export function createDemoState(now: Date = new Date()): AppState {
     createEvaluator(
       state,
       {
-        name: 'Fernhollow Alignment Lab',
+        name: 'Defense Advanced Research Projects Agency (DARPA) AI CBRN Unit',
         applicantType: 'Organization',
         orgType: 'Nonprofit lab',
         dataRetentionAccepted: false,

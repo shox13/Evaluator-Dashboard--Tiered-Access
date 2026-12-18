@@ -13,9 +13,9 @@ const byName = (name: string) => {
   if (!ev) throw new Error(`Missing demo evaluator ${name}`);
   return ev;
 };
-const brindlewood = byName('Brindlewood Model Assurance Institute');
-const okarra = byName('Dr. Tamsin Okarra');
-const fernhollow = byName('Fernhollow Alignment Lab');
+const brindlewood = byName('EU AI Office');
+const okarra = byName('Dr. John Smith');
+const fernhollow = byName('Defense Advanced Research Projects Agency (DARPA) AI CBRN Unit');
 
 describe('Demo evaluators', () => {
   it('has 3 evaluators in Scoping, Active access and Report review', () => {
