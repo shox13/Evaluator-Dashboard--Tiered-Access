@@ -1,7 +1,2 @@
 node_modules/
-dist/
-release/
-coverage/
-*.log
-.DS_Store
-.claude/settings.local.json
+.env
