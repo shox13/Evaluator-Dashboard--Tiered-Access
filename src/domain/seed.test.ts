@@ -18,11 +18,16 @@ const okarra = byName('Dr. John Smith');
 const fernhollow = byName('Defense Advanced Research Projects Agency (DARPA) AI CBRN Unit');
 
 describe('Demo evaluators', () => {
-  it('has 3 evaluators, two in Active access and one in Report review', () => {
-    expect(state.evaluators).toHaveLength(3);
-    expect(fernhollow.stage).toBe('Active access');
-    expect(brindlewood.stage).toBe('Active access');
-    expect(okarra.stage).toBe('Report review');
+  it('has 5 evaluators, one in each of stages 1 to 5', () => {
+    expect(state.evaluators).toHaveLength(5);
+    expect(state.evaluators.map((e) => e.stage).sort((a, b) => STAGES.indexOf(a) - STAGES.indexOf(b))).toEqual(
+      STAGES.slice(0, 5),
+    );
+    expect(byName('Larkspur Evaluation Collective').stage).toBe('First conversation');
+    expect(byName('Halvard Institute for Model Safety').stage).toBe('Scoping');
+    expect(okarra.stage).toBe('Evaluator review');
+    expect(fernhollow.stage).toBe('Contracting');
+    expect(brindlewood.stage).toBe('Onboarding');
   });
 
   it('includes an individual researcher at Tier 1', () => {
@@ -122,7 +127,8 @@ describe('Demo log', () => {
   it("ends each evaluator's stage changes at its current stage, with matching stageEnteredAt", () => {
     for (const ev of state.evaluators) {
       const moves = state.log.filter((l) => l.evaluatorId === ev.id && l.kind === 'Stage change');
-      const last = moves.at(-1);
+      // An evaluator still in the first stage has no stage changes, only its Evaluator created entry.
+      const last = moves.at(-1) ?? state.log.find((l) => l.evaluatorId === ev.id && l.kind === 'Evaluator created');
       expect(last?.to).toBe(ev.stage);
       expect(last?.timestamp).toBe(ev.stageEnteredAt);
       // Moves follow the stage order with no skipped stages.

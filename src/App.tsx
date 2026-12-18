@@ -3,6 +3,7 @@ import { useRoute, type Route } from './router';
 import { AppStoreProvider, useStore } from './store/AppStore';
 import { DecisionLog } from './views/DecisionLog';
 import { EvaluatorDetail } from './views/EvaluatorDetail';
+import { Home } from './views/Home';
 import { NewEvaluator } from './views/NewEvaluator';
 import { PipelineBoard } from './views/PipelineBoard';
 import { RequestDetail } from './views/RequestDetail';
@@ -25,6 +26,8 @@ export function App() {
 
 function View({ route }: { route: Route }) {
   switch (route.name) {
+    case 'home':
+      return <Home />;
     case 'board':
       return <PipelineBoard />;
     case 'queue':

@@ -75,6 +75,7 @@ describe('Card helpers', () => {
 describe('Hash routes', () => {
   it('round-trips every route', () => {
     for (const route of [
+      { name: 'home' },
       { name: 'board' },
       { name: 'queue' },
       { name: 'queue', evaluatorId: 'ev-1' },
@@ -82,10 +83,12 @@ describe('Hash routes', () => {
       { name: 'newEvaluator' },
       { name: 'evaluator', id: 'ev-1' },
       { name: 'log' },
+      { name: 'tiers' },
     ] as const) {
       expect(parseHash(href(route))).toEqual(route.name === 'queue' && !('evaluatorId' in route) ? { name: 'queue', evaluatorId: undefined } : route);
     }
-    expect(parseHash('')).toEqual({ name: 'board' });
-    expect(parseHash('#/nonsense')).toEqual({ name: 'board' });
+    // The app opens on Home when there is no link or an unknown one.
+    expect(parseHash('')).toEqual({ name: 'home' });
+    expect(parseHash('#/nonsense')).toEqual({ name: 'home' });
   });
 });

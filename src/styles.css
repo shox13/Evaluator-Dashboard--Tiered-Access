@@ -172,90 +172,6 @@ main {
   gap: 0.5rem;
 }
 
-/* ---------- about bubble ---------- */
-
-.about {
-  position: relative;
-}
-.about-toggle {
-  width: 1.35rem;
-  height: 1.35rem;
-  padding: 0;
-  border-radius: 999px;
-  font-family: var(--font-serif);
-  font-size: 0.8rem;
-  font-weight: 600;
-  font-style: italic;
-  line-height: 1;
-  color: var(--accent);
-  border-color: var(--accent);
-  background: var(--panel);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.about-toggle:hover:not(:disabled),
-.about-toggle[aria-expanded='true'] {
-  background: var(--accent);
-  color: #fff;
-}
-.about-bubble {
-  position: absolute;
-  top: calc(100% + 0.7rem);
-  left: -9rem;
-  width: min(26rem, calc(100vw - 2rem));
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: 0 12px 32px rgb(20 20 19 / 0.14);
-  padding: 1rem 1.15rem;
-  font-size: 0.88rem;
-  z-index: 15;
-}
-/* Pointer from the bubble up to the info button. */
-.about-bubble::before {
-  content: '';
-  position: absolute;
-  top: -0.45rem;
-  left: calc(9rem + 0.4rem);
-  width: 0.8rem;
-  height: 0.8rem;
-  background: var(--panel);
-  border-left: 1px solid var(--border);
-  border-top: 1px solid var(--border);
-  transform: rotate(45deg);
-}
-.about-bubble p {
-  margin: 0 0 0.6rem;
-}
-.about-bubble p:last-child {
-  margin-bottom: 0;
-}
-.about-bubble ul {
-  margin: 0 0 0.6rem;
-  padding-left: 1.1rem;
-}
-.about-bubble li {
-  margin-bottom: 0.25rem;
-}
-/* On narrow screens, line the bubble up with the title so it stays on screen. */
-@media (max-width: 640px) {
-  .brand {
-    position: relative;
-    flex-wrap: wrap;
-  }
-  .about {
-    position: static;
-  }
-  .about-bubble {
-    left: 0;
-    width: calc(100vw - 4rem);
-  }
-  .about-bubble::before {
-    display: none;
-  }
-}
-
 /* ---------- notices ---------- */
 
 .storage-warning {
@@ -755,6 +671,37 @@ tr.highlight {
 }
 .new-request {
   border-color: var(--accent);
+}
+
+/* ---------- home ---------- */
+
+.home-intro {
+  font-size: 1.05rem;
+  margin: 0.5rem 0 1.25rem;
+}
+.home-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.home-tab {
+  display: block;
+  color: var(--text);
+  border-top: 3px solid var(--accent);
+  margin-bottom: 0;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.home-tab:hover {
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgb(20 20 19 / 0.08);
+}
+.home-tab h2 {
+  color: var(--accent);
+  margin-bottom: 0.35rem;
+}
+.home-tab p {
+  margin: 0;
 }
 
 /* ---------- tier guide ---------- */

@@ -26,7 +26,7 @@ describe('storage', () => {
   it('loads the demo data on first run and saves it', () => {
     const store = memoryStore();
     const state = loadState(store, NOW);
-    expect(state.evaluators).toHaveLength(3);
+    expect(state.evaluators).toHaveLength(5);
     expect(state.requests).toHaveLength(10);
     expect(store.data.has(STORAGE_KEY)).toBe(true);
   });
@@ -34,7 +34,7 @@ describe('storage', () => {
   it('keeps changes across a reload', () => {
     const store = memoryStore();
     const state = loadState(store, NOW);
-    const ev = state.evaluators.find((e) => e.stage === 'Active access')!;
+    const ev = state.evaluators.find((e) => e.stage === 'Onboarding')!;
     const changed = must(moveStage(state, ev.id, 'Report review', NOW)).state;
     saveState(store, changed);
     const reloaded = loadState(store, NOW);
@@ -46,7 +46,7 @@ describe('storage', () => {
     for (const raw of ['not json', JSON.stringify({ schemaVersion: 0, evaluators: [], requests: [], log: [] })]) {
       const store = memoryStore();
       store.setItem(STORAGE_KEY, raw);
-      expect(loadState(store, NOW).evaluators).toHaveLength(3);
+      expect(loadState(store, NOW).evaluators).toHaveLength(5);
     }
   });
 
@@ -55,21 +55,21 @@ describe('storage', () => {
     const state = loadState(store, NOW);
     saveState(store, { ...state, evaluators: [] });
     const reset = resetState(store, NOW);
-    expect(reset.evaluators).toHaveLength(3);
-    expect(loadState(store, NOW).evaluators).toHaveLength(3);
+    expect(reset.evaluators).toHaveLength(5);
+    expect(loadState(store, NOW).evaluators).toHaveLength(5);
   });
 
   it('falls back to in-memory storage when browser storage is unavailable', () => {
     // There is no window.localStorage in the Node test environment.
     const { store, persistent } = browserStore();
     expect(persistent).toBe(false);
-    expect(loadState(store, NOW).evaluators).toHaveLength(3);
+    expect(loadState(store, NOW).evaluators).toHaveLength(5);
   });
 
   it('exports evaluators, requests and log entries as JSON', () => {
     const state = loadState(memoryStore(), NOW);
     const parsed = JSON.parse(exportJson(state, NOW));
-    expect(parsed.evaluators).toHaveLength(3);
+    expect(parsed.evaluators).toHaveLength(5);
     expect(parsed.requests).toHaveLength(10);
     expect(parsed.log.length).toBe(state.log.length);
     expect(exportFileName(NOW)).toBe('evaluator-program-2026-12-17.json');

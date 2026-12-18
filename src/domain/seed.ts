@@ -43,7 +43,9 @@ export function createDemoState(now: Date = new Date()): AppState {
   const update = (id: string, patch: RequestPatch, daysAgo: number) =>
     run(updateRequest(state, id, patch, at(daysAgo, 15)));
 
-  // --- Evaluator 2: individual researcher at Tier 1, now in Report review, payment overdue ---
+  // The five demo evaluators sit one per stage, from First conversation (stage 1) to Onboarding (stage 5).
+
+  // --- Individual researcher at Tier 1, now in Evaluator review (stage 3), payment overdue ---
   const okarra = run(
     createEvaluator(
       state,
@@ -78,12 +80,9 @@ export function createDemoState(now: Date = new Date()): AppState {
     ),
   );
   move(okarra, 'Scoping', 110);
-  move(okarra, 'Evaluator review', 105);
-  move(okarra, 'Contracting', 100);
   tier(okarra, 'Tier 1', 98);
-  move(okarra, 'Onboarding', 95);
 
-  // --- Evaluator 1: government institute in Active access, Tier 2 upgrade approved, Tier 3 upgrade open ---
+  // --- Government institute in Onboarding (stage 5), Tier 2 upgrade approved, Tier 3 upgrade open ---
   const brindlewood = run(
     createEvaluator(
       state,
@@ -103,7 +102,6 @@ export function createDemoState(now: Date = new Date()): AppState {
       at(90, 9),
     ),
   );
-  move(okarra, 'Active access', 90);
   run(
     addAccreditation(
       state,
@@ -123,7 +121,7 @@ export function createDemoState(now: Date = new Date()): AppState {
   move(brindlewood, 'Contracting', 60);
   move(brindlewood, 'Onboarding', 50);
 
-  // --- Evaluator 3: accredited lab that reaches Active access at Tier 3 ---
+  // --- Accredited lab at Tier 3, now in Contracting (stage 4) ---
   const fernhollow = run(
     createEvaluator(
       state,
@@ -143,7 +141,7 @@ export function createDemoState(now: Date = new Date()): AppState {
       at(30, 9),
     ),
   );
-  move(brindlewood, 'Active access', 25);
+  move(okarra, 'Evaluator review', 30);
   move(fernhollow, 'Scoping', 22);
 
   // --- Requests, in the order they happened ---
@@ -189,7 +187,6 @@ export function createDemoState(now: Date = new Date()): AppState {
     },
     17,
   );
-  move(okarra, 'Report review', 16);
   update(
     tooling,
     {
@@ -218,6 +215,25 @@ export function createDemoState(now: Date = new Date()): AppState {
     },
     14,
   );
+  // --- Academic group in Scoping (stage 2), no tier yet ---
+  const halvard = run(
+    createEvaluator(
+      state,
+      {
+        name: 'Halvard Institute for Model Safety',
+        applicantType: 'Organization',
+        orgType: 'Academic group',
+        dataRetentionAccepted: true,
+        workspace: 'halvard-scoping',
+        location: 'Iceland, Reykjavik',
+        accessIp: '198.51.100.62',
+        paymentStatus: 'Not invoiced',
+        contactName: 'Sigrun Aldane',
+        notes: 'Fictional university group scoping a long-context reliability study.',
+      },
+      at(13, 8),
+    ),
+  );
   const compute = request(
     {
       evaluatorId: fernhollow,
@@ -228,6 +244,7 @@ export function createDemoState(now: Date = new Date()): AppState {
     },
     12,
   );
+  move(halvard, 'Scoping', 11);
   const legalTooling = request(
     {
       evaluatorId: brindlewood,
@@ -281,7 +298,6 @@ export function createDemoState(now: Date = new Date()): AppState {
     },
     5,
   );
-  move(fernhollow, 'Onboarding', 4);
   update(
     dataShare,
     {
@@ -303,7 +319,24 @@ export function createDemoState(now: Date = new Date()): AppState {
     },
     3,
   );
-  move(fernhollow, 'Active access', 2);
+  // --- Company in First conversation (stage 1), just added ---
+  run(
+    createEvaluator(
+      state,
+      {
+        name: 'Larkspur Evaluation Collective',
+        applicantType: 'Organization',
+        orgType: 'Company',
+        workspace: '',
+        location: 'Chile, Valparaiso',
+        accessIp: '203.0.113.88',
+        paymentStatus: 'Not invoiced',
+        contactName: 'Tomas Ferrand',
+        notes: 'Fictional evaluation startup; first call held, nothing agreed yet.',
+      },
+      at(2, 9),
+    ),
+  );
   tier(fernhollow, 'Tier 3', 2);
   request(
     {
