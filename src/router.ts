@@ -1,5 +1,5 @@
 // Minimal hash routing: #/board, #/queue, #/queue?evaluator=ID, #/requests/ID,
-// #/evaluators/new, #/evaluators/ID, #/log.
+// #/evaluators/new, #/evaluators/ID, #/log, #/tiers.
 
 import { useEffect, useState } from 'react';
 
@@ -9,7 +9,8 @@ export type Route =
   | { name: 'request'; id: string }
   | { name: 'newEvaluator' }
   | { name: 'evaluator'; id: string }
-  | { name: 'log' };
+  | { name: 'log' }
+  | { name: 'tiers' };
 
 export function parseHash(hash: string): Route {
   const [path, query = ''] = hash.replace(/^#/, '').split('?');
@@ -25,6 +26,8 @@ export function parseHash(hash: string): Route {
       return parts[1] ? { name: 'evaluator', id: parts[1] } : { name: 'board' };
     case 'log':
       return { name: 'log' };
+    case 'tiers':
+      return { name: 'tiers' };
     default:
       return { name: 'board' };
   }
@@ -44,6 +47,8 @@ export function href(route: Route): string {
       return `#/evaluators/${encodeURIComponent(route.id)}`;
     case 'log':
       return '#/log';
+    case 'tiers':
+      return '#/tiers';
   }
 }
 

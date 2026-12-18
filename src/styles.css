@@ -172,6 +172,90 @@ main {
   gap: 0.5rem;
 }
 
+/* ---------- about bubble ---------- */
+
+.about {
+  position: relative;
+}
+.about-toggle {
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  border-radius: 999px;
+  font-family: var(--font-serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1;
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--panel);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.about-toggle:hover:not(:disabled),
+.about-toggle[aria-expanded='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+.about-bubble {
+  position: absolute;
+  top: calc(100% + 0.7rem);
+  left: -9rem;
+  width: min(26rem, calc(100vw - 2rem));
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgb(20 20 19 / 0.14);
+  padding: 1rem 1.15rem;
+  font-size: 0.88rem;
+  z-index: 15;
+}
+/* Pointer from the bubble up to the info button. */
+.about-bubble::before {
+  content: '';
+  position: absolute;
+  top: -0.45rem;
+  left: calc(9rem + 0.4rem);
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+.about-bubble p {
+  margin: 0 0 0.6rem;
+}
+.about-bubble p:last-child {
+  margin-bottom: 0;
+}
+.about-bubble ul {
+  margin: 0 0 0.6rem;
+  padding-left: 1.1rem;
+}
+.about-bubble li {
+  margin-bottom: 0.25rem;
+}
+/* On narrow screens, line the bubble up with the title so it stays on screen. */
+@media (max-width: 640px) {
+  .brand {
+    position: relative;
+    flex-wrap: wrap;
+  }
+  .about {
+    position: static;
+  }
+  .about-bubble {
+    left: 0;
+    width: calc(100vw - 4rem);
+  }
+  .about-bubble::before {
+    display: none;
+  }
+}
+
 /* ---------- notices ---------- */
 
 .storage-warning {
@@ -671,6 +755,81 @@ tr.highlight {
 }
 .new-request {
   border-color: var(--accent);
+}
+
+/* ---------- tier guide ---------- */
+
+.tier-ladder {
+  margin-top: 1rem;
+}
+.tier-card {
+  border-left: 4px solid var(--accent);
+}
+.tier-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+.tier-card-header > div:nth-child(2) {
+  flex: 1;
+  min-width: 14rem;
+}
+.tier-card-header h2 {
+  margin: 0;
+}
+.tier-step {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tier-summary {
+  margin: 0.15rem 0 0;
+}
+.tier-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+}
+.tier-facts {
+  display: grid;
+  grid-template-columns: 10rem 1fr;
+  gap: 0.6rem 1rem;
+  margin: 1rem 0 0;
+}
+.tier-facts dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.tier-facts dd {
+  margin: 0;
+}
+.tier-facts ul,
+.tier-rules {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.tier-facts li,
+.tier-rules li {
+  margin-bottom: 0.2rem;
+}
+@media (max-width: 640px) {
+  .tier-facts {
+    grid-template-columns: 1fr;
+  }
+  .tier-meta {
+    align-items: flex-start;
+  }
 }
 
 /* ---------- dialog ---------- */

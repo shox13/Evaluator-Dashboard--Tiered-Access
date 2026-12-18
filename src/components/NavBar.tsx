@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { launchNewModel } from '../domain/actions';
 import { href, navigate, type Route } from '../router';
 import { useStore } from '../store/AppStore';
@@ -10,6 +10,7 @@ const LINKS: { label: string; route: Route; matches: Route['name'][] }[] = [
   { label: 'Pipeline board', route: { name: 'board' }, matches: ['board', 'evaluator', 'newEvaluator'] },
   { label: 'Request queue', route: { name: 'queue' }, matches: ['queue', 'request'] },
   { label: 'Decision log', route: { name: 'log' }, matches: ['log'] },
+  { label: 'Tier guide', route: { name: 'tiers' }, matches: ['tiers'] },
 ];
 
 export function NavBar({ route }: { route: Route }) {
@@ -41,6 +42,7 @@ export function NavBar({ route }: { route: Route }) {
       <div className="brand">
         <span className="brand-mark" aria-hidden="true" />
         <span className="brand-name">Evaluator Program Tracker</span>
+        <AboutBubble />
         <span className="demo-label">Demo data: all fictional</span>
       </div>
       <nav aria-label="Main">
@@ -95,5 +97,68 @@ export function NavBar({ route }: { route: Route }) {
         </ConfirmDialog>
       )}
     </header>
+  );
+}
+
+/** Info button beside the title that opens a short description of the app underneath it. */
+function AboutBubble() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onClick = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onClick);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onClick);
+    };
+  }, [open]);
+
+  return (
+    <div className="about" ref={ref}>
+      <button
+        type="button"
+        className="about-toggle"
+        aria-expanded={open}
+        aria-controls="about-bubble"
+        aria-label="About this app"
+        title="About this app"
+        onClick={() => setOpen(!open)}
+      >
+        i
+      </button>
+      {open && (
+        <div id="about-bubble" className="about-bubble" role="dialog" aria-label="About this app">
+          <p>
+            <strong>Evaluator Program Tracker</strong> keeps track of the external evaluators who test our models and
+            the level of model access each one holds.
+          </p>
+          <ul>
+            <li>
+              <strong>Pipeline board:</strong> every evaluator, from first conversation to published report.
+            </li>
+            <li>
+              <strong>Request queue:</strong> requests for model access, data, compute, tier upgrades and appeals,
+              with review targets.
+            </li>
+            <li>
+              <strong>Decision log:</strong> a permanent record of every stage, status and tier change.
+            </li>
+            <li>
+              <strong>Tier guide:</strong> what each access tier allows and what it takes to get it.
+            </li>
+          </ul>
+          <p className="muted">
+            The app blocks changes that break program rules, such as giving a tier without accepted data retention
+            or a valid accreditation. All data here is fictional and stays in this browser.
+          </p>
+        </div>
+      )}
+    </div>
   );
 }

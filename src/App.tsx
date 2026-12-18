@@ -7,6 +7,7 @@ import { NewEvaluator } from './views/NewEvaluator';
 import { PipelineBoard } from './views/PipelineBoard';
 import { RequestDetail } from './views/RequestDetail';
 import { RequestQueue } from './views/RequestQueue';
+import { TierGuide } from './views/TierGuide';
 
 export function App() {
   const { route, hash } = useRoute();
@@ -36,6 +37,8 @@ function View({ route }: { route: Route }) {
       return <EvaluatorDetail id={route.id} />;
     case 'log':
       return <DecisionLog />;
+    case 'tiers':
+      return <TierGuide />;
   }
 }
 
