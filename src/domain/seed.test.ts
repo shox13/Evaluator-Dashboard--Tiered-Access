@@ -18,9 +18,9 @@ const okarra = byName('Dr. John Smith');
 const fernhollow = byName('Defense Advanced Research Projects Agency (DARPA) AI CBRN Unit');
 
 describe('Demo evaluators', () => {
-  it('has 3 evaluators in Scoping, Active access and Report review', () => {
+  it('has 3 evaluators, two in Active access and one in Report review', () => {
     expect(state.evaluators).toHaveLength(3);
-    expect(fernhollow.stage).toBe('Scoping');
+    expect(fernhollow.stage).toBe('Active access');
     expect(brindlewood.stage).toBe('Active access');
     expect(okarra.stage).toBe('Report review');
   });
@@ -29,11 +29,14 @@ describe('Demo evaluators', () => {
     expect(okarra).toMatchObject({ applicantType: 'Individual', tier: 'Tier 1' });
   });
 
-  it('gives 2 evaluators a valid accreditation with a certificate, and none to the one in Scoping', () => {
-    expect(hasValidAccreditation(brindlewood, NOW)).toBe(true);
-    expect(hasValidAccreditation(okarra, NOW)).toBe(true);
-    expect(fernhollow.accreditations).toHaveLength(0);
-    for (const ev of [brindlewood, okarra]) {
+  it('gives the organizations Tier 2 and Tier 3', () => {
+    expect(brindlewood).toMatchObject({ tier: 'Tier 2', interimTier: null });
+    expect(fernhollow).toMatchObject({ tier: 'Tier 3', interimTier: null });
+  });
+
+  it('gives every evaluator a valid accreditation with a certificate', () => {
+    for (const ev of [brindlewood, okarra, fernhollow]) {
+      expect(hasValidAccreditation(ev, NOW)).toBe(true);
       expect(ev.accreditations[0].certificateAttached).toBe(true);
       expect(ev.accreditations[0].certificateFile).not.toBe('');
     }
@@ -63,11 +66,11 @@ describe('Demo requests', () => {
     expect(new Set(reqs.map((r) => r.decidingTeam))).toEqual(new Set(DECIDING_TEAMS));
   });
 
-  it('has an open Tier 2 upgrade with Tier 1 as interim access', () => {
+  it('has an approved Tier 2 upgrade that set the tier', () => {
     const t2 = reqs.find((r) => r.category === 'Tier upgrade' && r.requestedTier === 'Tier 2');
-    expect(t2 && isDecided(t2)).toBe(false);
+    expect(t2).toMatchObject({ status: 'Approved', authorizationProof: true });
     const ev = state.evaluators.find((e) => e.id === t2?.evaluatorId);
-    expect(ev).toMatchObject({ tier: null, interimTier: 'Tier 1' });
+    expect(ev).toMatchObject({ tier: 'Tier 2', interimTier: null });
   });
 
   it('has an open Tier 3 request flagged for external review', () => {

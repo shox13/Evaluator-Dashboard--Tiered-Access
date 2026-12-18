@@ -34,12 +34,12 @@ describe('storage', () => {
   it('keeps changes across a reload', () => {
     const store = memoryStore();
     const state = loadState(store, NOW);
-    const ev = state.evaluators.find((e) => e.stage === 'Scoping')!;
-    const changed = must(moveStage(state, ev.id, 'Evaluator review', NOW)).state;
+    const ev = state.evaluators.find((e) => e.stage === 'Active access')!;
+    const changed = must(moveStage(state, ev.id, 'Report review', NOW)).state;
     saveState(store, changed);
     const reloaded = loadState(store, NOW);
     expect(reloaded).toEqual(changed);
-    expect(reloaded.evaluators.find((e) => e.id === ev.id)?.stage).toBe('Evaluator review');
+    expect(reloaded.evaluators.find((e) => e.id === ev.id)?.stage).toBe('Report review');
   });
 
   it('falls back to demo data when saved data is unreadable or an old version', () => {

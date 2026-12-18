@@ -83,7 +83,7 @@ export function createDemoState(now: Date = new Date()): AppState {
   tier(okarra, 'Tier 1', 98);
   move(okarra, 'Onboarding', 95);
 
-  // --- Evaluator 1: government institute in Active access, interim Tier 1, Tier 2 and 3 upgrades open ---
+  // --- Evaluator 1: government institute in Active access, Tier 2 upgrade approved, Tier 3 upgrade open ---
   const brindlewood = run(
     createEvaluator(
       state,
@@ -123,7 +123,7 @@ export function createDemoState(now: Date = new Date()): AppState {
   move(brindlewood, 'Contracting', 60);
   move(brindlewood, 'Onboarding', 50);
 
-  // --- Evaluator 3: nonprofit lab in Scoping, no accreditation, no tier ---
+  // --- Evaluator 3: accredited lab that reaches Active access at Tier 3 ---
   const fernhollow = run(
     createEvaluator(
       state,
@@ -131,7 +131,7 @@ export function createDemoState(now: Date = new Date()): AppState {
         name: 'Defense Advanced Research Projects Agency (DARPA) AI CBRN Unit',
         applicantType: 'Organization',
         orgType: 'Nonprofit lab',
-        dataRetentionAccepted: false,
+        dataRetentionAccepted: true,
         controlsVerified: false,
         workspace: 'fernhollow-sandbox',
         location: 'Canada, Halifax',
@@ -156,6 +156,20 @@ export function createDemoState(now: Date = new Date()): AppState {
       owner: 'Juno Feldspar',
     },
     20,
+  );
+  run(
+    addAccreditation(
+      state,
+      fernhollow,
+      {
+        body: 'ACCREDITATION BODY (placeholder)',
+        certificateNumber: 'CERT-NUMBER (placeholder)',
+        certificateFile: 'darpa-certificate.pdf',
+        issuedAt: day(20),
+        expiresAt: toDateOnly(addDays(now, 700)),
+      },
+      at(20, 10),
+    ),
   );
   const tooling = request(
     {
@@ -245,6 +259,7 @@ export function createDemoState(now: Date = new Date()): AppState {
     },
     8,
   );
+  move(fernhollow, 'Evaluator review', 8);
   update(tier2, { status: 'In review' }, 7);
   request(
     {
@@ -256,6 +271,17 @@ export function createDemoState(now: Date = new Date()): AppState {
     },
     6,
   );
+  move(fernhollow, 'Contracting', 6);
+  update(
+    tier2,
+    {
+      status: 'Approved',
+      authorizationProof: true,
+      rationale: 'Authorization proof verified and accreditation valid; Tier 2 red-team scope approved.',
+    },
+    5,
+  );
+  move(fernhollow, 'Onboarding', 4);
   update(
     dataShare,
     {
@@ -277,11 +303,13 @@ export function createDemoState(now: Date = new Date()): AppState {
     },
     3,
   );
+  move(fernhollow, 'Active access', 2);
+  tier(fernhollow, 'Tier 3', 2);
   request(
     {
       evaluatorId: fernhollow,
       category: 'Information',
-      description: 'Questions about the data retention terms before they accept them.',
+      description: 'Questions about the data retention terms that apply to Tier 3 work.',
       decidingTeam: 'Communications',
       owner: 'Juno Feldspar',
     },
