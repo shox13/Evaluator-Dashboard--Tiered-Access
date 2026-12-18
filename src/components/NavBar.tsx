@@ -39,7 +39,8 @@ export function NavBar({ route }: { route: Route }) {
   return (
     <header className="topbar">
       <div className="brand">
-        <strong>Evaluator Program Tracker</strong>
+        <span className="brand-mark" aria-hidden="true" />
+        <span className="brand-name">Evaluator Program Tracker</span>
         <span className="demo-label">Demo data: all fictional</span>
       </div>
       <nav aria-label="Main">

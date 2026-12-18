@@ -1,24 +1,60 @@
+/* Fonts: free, open-licensed lookalikes for Anthropic's typefaces (SIL OFL, see assets/fonts).
+   Bundled into the build so the shared HTML file needs no internet connection. */
+@font-face {
+  font-family: 'DM Sans';
+  src: url('./assets/fonts/dm-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DM Sans';
+  src: url('./assets/fonts/dm-sans-latin-wght-italic.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('./assets/fonts/source-serif-4-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Warm, Claude-style palette: ivory background, near-black text, clay accent. */
 :root {
-  --bg: #f6f7f9;
+  --bg: #faf9f5;
   --panel: #ffffff;
-  --text: #1d2330;
-  --muted: #5d6676;
-  --border: #dde1e7;
-  --accent: #2f5bd3;
-  --accent-soft: #e8eefc;
-  --red: #b42318;
-  --red-soft: #fdecea;
-  --amber: #8a5a00;
-  --amber-soft: #fff3d6;
-  --green: #1f7a3d;
-  --green-soft: #e5f5ea;
-  --neutral-soft: #eef0f3;
-  --radius: 8px;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --surface: #f0eee6;
+  --text: #141413;
+  --muted: #6b6a64;
+  --border: #e3dfd3;
+  --border-strong: #cfcabb;
+  --accent: #c96442;
+  --accent-hover: #b0532f;
+  --accent-soft: #f6e6dc;
+  --red: #b3372b;
+  --red-soft: #f9e5e1;
+  --amber: #8a5a12;
+  --amber-soft: #f8efd9;
+  --amber-border: #e8d4a6;
+  --green: #56703a;
+  --green-soft: #e9eedd;
+  --blue: #3f6c97;
+  --blue-soft: #e2ebf3;
+  --neutral-soft: #efede5;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgb(20 20 19 / 0.04), 0 1px 3px rgb(20 20 19 / 0.05);
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  font-family: var(--font-sans);
   font-size: 15px;
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--text);
   background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  accent-color: var(--accent);
 }
 
 * {
@@ -37,21 +73,35 @@ a:hover {
   text-decoration: underline;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
 h1 {
-  font-size: 1.5rem;
+  font-size: 2rem;
+  line-height: 1.2;
   margin: 0;
 }
 h2 {
-  font-size: 1.1rem;
+  font-size: 1.25rem;
   margin: 0 0 0.75rem;
 }
 h3 {
-  font-size: 1rem;
+  font-size: 1.05rem;
   margin: 0 0 0.5rem;
 }
 
+::selection {
+  background: var(--accent-soft);
+}
+
 main {
-  padding: 1rem 1.5rem 3rem;
+  padding: 1.5rem 2rem 3rem;
+  max-width: 1600px;
+  margin: 0 auto;
 }
 
 /* ---------- top bar ---------- */
@@ -61,8 +111,9 @@ main {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1.5rem;
-  padding: 0.6rem 1.5rem;
-  background: var(--panel);
+  padding: 0.75rem 2rem;
+  background: rgb(250 249 245 / 0.92);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
@@ -73,31 +124,46 @@ main {
   align-items: center;
   gap: 0.6rem;
 }
+.brand-mark {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 6px;
+  background: var(--accent);
+  flex: none;
+}
+.brand-name {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
 .demo-label {
   font-size: 0.75rem;
   font-weight: 600;
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
-  background: var(--amber-soft);
-  color: var(--amber);
-  border: 1px solid #f0d58c;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
 }
 .topbar nav {
   display: flex;
   gap: 0.25rem;
 }
 .topbar nav a {
-  padding: 0.35rem 0.75rem;
-  border-radius: var(--radius);
-  color: var(--text);
+  padding: 0.4rem 0.85rem;
+  border-radius: 8px;
+  color: var(--muted);
+  font-weight: 500;
 }
 .topbar nav a:hover {
-  background: var(--neutral-soft);
+  background: var(--surface);
+  color: var(--text);
   text-decoration: none;
 }
 .topbar nav a.active {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--surface);
+  color: var(--text);
   font-weight: 600;
 }
 .utilities {
@@ -111,7 +177,7 @@ main {
 .storage-warning {
   background: var(--amber-soft);
   color: var(--amber);
-  border-bottom: 1px solid #f0d58c;
+  border-bottom: 1px solid var(--amber-border);
   padding: 0.5rem 1.5rem;
   font-size: 0.9rem;
 }
@@ -125,13 +191,13 @@ main {
 .notice {
   padding: 0.6rem 1rem;
   border-radius: var(--radius);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+  box-shadow: 0 6px 24px rgb(20 20 19 / 0.12);
   max-width: 28rem;
 }
 .notice-ok {
   background: var(--green-soft);
   color: var(--green);
-  border: 1px solid #b6e0c3;
+  border: 1px solid #cdd9b6;
 }
 .notice-error {
   background: var(--red-soft);
@@ -142,12 +208,12 @@ main {
   padding: 0.75rem 1rem;
   border-radius: var(--radius);
   background: var(--red-soft);
-  border: 1px solid #f5c2bd;
+  border: 1px solid #efc3bb;
   margin-bottom: 1rem;
 }
 .warning-amber {
   background: var(--amber-soft);
-  border-color: #f0d58c;
+  border-color: var(--amber-border);
 }
 .warning button {
   margin-left: 0.5rem;
@@ -159,17 +225,19 @@ button,
 .button {
   font: inherit;
   font-size: 0.9rem;
-  padding: 0.4rem 0.8rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
+  font-weight: 500;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
   background: var(--panel);
+  transition: background-color 0.15s, border-color 0.15s;
   color: var(--text);
   cursor: pointer;
   display: inline-block;
 }
 button:hover:not(:disabled),
 .button:hover {
-  background: var(--neutral-soft);
+  background: var(--surface);
   text-decoration: none;
 }
 button:disabled {
@@ -184,7 +252,8 @@ button.primary,
 }
 button.primary:hover:not(:disabled),
 .button.primary:hover {
-  background: #2449b0;
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 button.danger {
   background: var(--red);
@@ -208,9 +277,9 @@ textarea {
   font: inherit;
   font-size: 0.9rem;
   padding: 0.35rem 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: #fff;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--panel);
   color: var(--text);
   width: 100%;
 }
@@ -224,6 +293,7 @@ button:focus-visible,
 a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+  border-color: var(--accent);
 }
 
 /* ---------- layout ---------- */
@@ -252,7 +322,8 @@ a:focus-visible {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1rem 1.25rem;
+  box-shadow: var(--shadow);
+  padding: 1.25rem 1.5rem;
   margin-bottom: 1rem;
 }
 .panel-header {
@@ -293,7 +364,7 @@ a:focus-visible {
 }
 .field-label {
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
 }
 .field-checkbox {
@@ -341,7 +412,7 @@ a:focus-visible {
   font-style: italic;
 }
 .mono {
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   font-size: 0.85rem;
 }
 .nowrap {
@@ -367,8 +438,8 @@ a:focus-visible {
 .badge {
   display: inline-block;
   font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.1rem 0.5rem;
+  font-weight: 500;
+  padding: 0.12rem 0.55rem;
   border-radius: 999px;
   white-space: nowrap;
   border: 1px solid transparent;
@@ -381,29 +452,29 @@ a:focus-visible {
 .badge-amber {
   background: var(--amber-soft);
   color: var(--amber);
-  border-color: #f0d58c;
+  border-color: var(--amber-border);
 }
 .badge-red {
   background: var(--red-soft);
   color: var(--red);
-  border-color: #f5c2bd;
+  border-color: #efc3bb;
 }
 .badge-info {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--blue-soft);
+  color: var(--blue);
 }
 .badge-ok {
   background: var(--green-soft);
   color: var(--green);
 }
 .status-open {
-  background: #fff;
+  background: var(--panel);
   color: var(--text);
   border-color: var(--border);
 }
 .status-in-review {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--blue-soft);
+  color: var(--blue);
 }
 .status-approved,
 .status-approved-with-conditions {
@@ -415,8 +486,8 @@ a:focus-visible {
   color: var(--muted);
 }
 .status-escalated {
-  background: #f3e8fd;
-  color: #6b2fa8;
+  background: #ece6f2;
+  color: #6a4c8c;
 }
 
 /* ---------- pipeline board ---------- */
@@ -429,12 +500,15 @@ a:focus-visible {
   padding-bottom: 0.5rem;
 }
 .column {
-  background: #eceff3;
+  background: var(--surface);
   border-radius: var(--radius);
   padding: 0.6rem;
   min-height: 14rem;
 }
 .column h2 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0;
   font-size: 0.85rem;
   display: flex;
   align-items: center;
@@ -447,7 +521,7 @@ a:focus-visible {
 }
 .count {
   margin-left: auto;
-  background: #fff;
+  background: var(--panel);
   border-radius: 999px;
   padding: 0 0.45rem;
   font-size: 0.75rem;
@@ -457,15 +531,24 @@ a:focus-visible {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s, box-shadow 0.15s;
   padding: 0.65rem;
   margin-bottom: 0.6rem;
   font-size: 0.85rem;
+}
+.card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 4px 12px rgb(20 20 19 / 0.06);
 }
 .card-overdue {
   border-left: 4px solid var(--red);
 }
 .card-title {
+  font-family: var(--font-serif);
+  font-size: 1rem;
   font-weight: 600;
+  color: var(--text);
   display: block;
   margin-bottom: 0.4rem;
 }
@@ -513,7 +596,7 @@ a:focus-visible {
   flex-direction: column;
   gap: 0.2rem;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
   min-width: 12rem;
 }
@@ -526,9 +609,11 @@ a:focus-visible {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 .panel .table-wrap {
   border: none;
+  box-shadow: none;
 }
 table {
   width: 100%;
@@ -538,14 +623,15 @@ table {
 th,
 td {
   text-align: left;
-  padding: 0.5rem 0.75rem;
+  padding: 0.65rem 0.9rem;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
 }
 th {
   font-size: 0.78rem;
+  font-weight: 500;
   color: var(--muted);
-  background: #fafbfc;
+  background: var(--bg);
   white-space: nowrap;
 }
 tbody tr:last-child td {
@@ -555,7 +641,7 @@ tr.clickable {
   cursor: pointer;
 }
 tr.clickable:hover {
-  background: #f8f9fb;
+  background: var(--bg);
 }
 tr.highlight {
   background: var(--green-soft);
@@ -592,7 +678,7 @@ tr.highlight {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgb(15 20 30 / 0.4);
+  background: rgb(20 20 19 / 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -600,11 +686,26 @@ tr.highlight {
 }
 .dialog {
   background: var(--panel);
-  border-radius: var(--radius);
-  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.5rem 1.75rem;
   max-width: 30rem;
-  box-shadow: 0 10px 40px rgb(0 0 0 / 0.25);
+  box-shadow: 0 16px 48px rgb(20 20 19 / 0.18);
 }
 .dialog-body p {
   margin: 0;
+}
+
+/* Links inside tables read as text, so the clay accent stays for actions. */
+td a,
+.request-list a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+td a:hover,
+.request-list a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
 }
